@@ -1,0 +1,36 @@
+{
+  "rooms": [
+    "dev",
+    "ops"
+  ],
+  "events": [
+    {
+      "type": "join",
+      "room": "dev",
+      "user": "a"
+    },
+    {
+      "type": "post",
+      "room": "dev",
+      "user": "a",
+      "body": "one"
+    },
+    {
+      "type": "post",
+      "room": "dev",
+      "user": "b",
+      "body": "denied"
+    },
+    {
+      "type": "post",
+      "room": "dev",
+      "user": "a",
+      "body": "two"
+    },
+    {
+      "type": "read",
+      "room": "dev",
+      "after": 1
+    }
+  ]
+}
