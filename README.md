@@ -8,20 +8,31 @@ A message stream must enforce membership and provide an understandable cursor fo
 
 The room store manages membership and accepts posts from joined users. The independent journal assigns increasing sequence numbers within each room and retrieves messages after a cursor with a page limit; it accounts for denied posts.
 
+### Membership checks and cursor reads
+
+The room journal keeps per-room sequence IDs and accepts posts only from current members.
+
 ```mermaid
 flowchart TD
-    A["Room and membership events"]
-    B["Validate access and store posts"]
-    C["Paginate room message journal"]
-    D["Delivery and cursor report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Initialize named rooms"] --> B{"Next event?"}
+    B -->|No| M["Report denied posts, pages and room counts"]
+    B -->|Yes| C{"Event type"}
+    C -->|Join| D["Add user to selected room"]
+    D --> B
+    C -->|Post| E{"User is a member?"}
+    E -->|No| F["Increment denied count"]
+    F --> B
+    E -->|Yes| G["Assign next room sequence ID"]
+    G --> H["Append message"]
+    H --> B
+    C -->|Read| I["Validate cursor and page limit"]
+    I --> J["Select messages with sequence greater than cursor"]
+    J --> K{"Page has messages?"}
+    K -->|Yes| L["Set next cursor to last sequence"]
+    K -->|No| N["Keep supplied cursor"]
+    L --> B
+    N --> B
 ```
-
-The two branches use the same input. `cursor_delivery.py` contributes its own findings to the report assembled by `message_replay.py`, so the results can be inspected side by side.
 
 ## Getting started
 
